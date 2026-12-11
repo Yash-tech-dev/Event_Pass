@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Application settings sourced from environment variables or .env file."""
 
-    DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/event_ticket_db"
+    DATABASE_URL: str = "postgresql+pg8000://postgres:postgres@localhost:5432/event_ticket_db"
     TEST_DATABASE_URL: str = ""
     SECRET_KEY: str = "dev-secret-key-change-in-production"
     ALGORITHM: str = "HS256"

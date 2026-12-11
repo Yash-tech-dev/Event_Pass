@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.exceptions import register_exception_handlers
+from app.routers import auth
 
 settings = get_settings()
 
@@ -23,6 +24,8 @@ app.add_middleware(
 )
 
 register_exception_handlers(app)
+
+app.include_router(auth.router)
 
 
 @app.get("/api/health", tags=["Health"])
