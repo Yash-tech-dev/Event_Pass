@@ -1,0 +1,38 @@
+"""Database engine, session management, and declarative base."""
+
+from collections.abc import Generator
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from app.config import get_settings
+
+settings = get_settings()
+
+
+def _build_engine(database_url: str):
+    """Create SQLAlchemy engine with appropriate dialect options."""
+    connect_args = {}
+    if database_url.startswith("sqlite"):
+        connect_args["check_same_thread"] = False
+    return create_engine(
+        database_url,
+        connect_args=connect_args,
+        pool_pre_ping=True,
+    )
+
+
+engine = _build_engine(settings.DATABASE_URL)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+class Base(DeclarativeBase):
+    """Base class for all SQLAlchemy ORM models."""
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Provide a transactional database session per request."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
