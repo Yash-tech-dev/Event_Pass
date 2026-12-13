@@ -1,6 +1,12 @@
+export function parseUtcDate(isoString) {
+  if (!isoString) return null;
+  const hasTz = /(?:Z|[+-]\d{2}:\d{2})$/i.test(isoString);
+  return new Date(hasTz ? isoString : `${isoString}Z`);
+}
+
 export function formatDateTime(isoString) {
-  if (!isoString) return '';
-  const date = new Date(isoString);
+  const date = parseUtcDate(isoString);
+  if (!date) return '';
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -17,8 +23,9 @@ export function formatCurrency(amount) {
 }
 
 export function isEventStarted(eventDate) {
-  if (!eventDate) return false;
-  return new Date(eventDate).getTime() <= Date.now();
+  const date = parseUtcDate(eventDate);
+  if (!date) return false;
+  return date.getTime() <= Date.now();
 }
 
 export function extractApiError(error, fallback = 'Something went wrong. Please try again.') {

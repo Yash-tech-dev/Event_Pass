@@ -14,6 +14,7 @@ import {
   formatCurrency,
   formatDateTime,
   isEventStarted,
+  parseUtcDate,
 } from '../utils/formatters';
 
 const EMPTY_FORM = {
@@ -28,8 +29,8 @@ const EMPTY_FORM = {
 };
 
 function toLocalDateTimeInput(isoString) {
-  if (!isoString) return '';
-  const d = new Date(isoString);
+  const d = parseUtcDate(isoString);
+  if (!d) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -78,7 +79,11 @@ export default function AdminDashboardPage() {
 
   function openCreateForm() {
     setEditingEvent(null);
-    setForm(EMPTY_FORM);
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    setForm({
+      ...EMPTY_FORM,
+      event_date: toLocalDateTimeInput(tomorrow.toISOString()),
+    });
     setFormError('');
     setFormOpen(true);
   }
@@ -271,7 +276,16 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-700">{ev.venue}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-slate-700">
-                      {formatDateTime(ev.event_date)}
+                      <div>{formatDateTime(ev.event_date)}</div>
+                      {isEventStarted(ev.event_date) ? (
+                        <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                          Past
+                        </span>
+                      ) : (
+                        <span className="mt-0.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                          Upcoming
+                        </span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
                       {formatCurrency(ev.ticket_price)}
