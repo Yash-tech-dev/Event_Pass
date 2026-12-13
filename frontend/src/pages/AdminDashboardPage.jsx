@@ -409,7 +409,7 @@ export default function AdminDashboardPage() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <FormInput
                   id="ev-price"
-                  label="Ticket Price ($)"
+                  label="Ticket Price (₹)"
                   type="number"
                   min="0"
                   step="0.01"

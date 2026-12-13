@@ -35,7 +35,7 @@ export default function SearchBar({
           step="0.01"
           value={filters.min_price}
           onChange={(e) => onChange('min_price', e.target.value)}
-          placeholder="Min price ($)"
+          placeholder="Min price (₹)"
           className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
         />
         <input
@@ -44,7 +44,7 @@ export default function SearchBar({
           step="0.01"
           value={filters.max_price}
           onChange={(e) => onChange('max_price', e.target.value)}
-          placeholder="Max price ($)"
+          placeholder="Max price (₹)"
           className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
         />
         <div className="flex gap-2">

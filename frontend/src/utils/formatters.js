@@ -15,10 +15,10 @@ export function formatDateTime(isoString) {
 
 export function formatCurrency(amount) {
   const num = Number(amount);
-  if (Number.isNaN(num)) return '$0.00';
-  return new Intl.NumberFormat('en-US', {
+  if (Number.isNaN(num)) return '₹0.00';
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
   }).format(num);
 }
 
