@@ -18,7 +18,10 @@ def _build_engine(database_url: str):
     elif database_url.startswith("postgresql+pg8000") and (
         "localhost" not in database_url and "127.0.0.1" not in database_url
     ):
-        connect_args["ssl_context"] = ssl.create_default_context()
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        connect_args["ssl_context"] = ctx
     return create_engine(
         database_url,
         connect_args=connect_args,

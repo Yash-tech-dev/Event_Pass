@@ -1,13 +1,10 @@
 """Alembic migration environment configuration."""
 
-import ssl
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
 
-from app.config import get_settings
-from app.database import Base
+from app.database import Base, engine
 import app.models  # noqa: F401  Ensure all models are registered on Base.metadata
 
 config = context.config
@@ -15,17 +12,13 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
-
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
-    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=url,
+        url=str(engine.url),
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -37,21 +30,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
-    connect_args = {}
-    db_url = config.get_main_option("sqlalchemy.url") or ""
-    if db_url.startswith("postgresql+pg8000") and (
-        "localhost" not in db_url and "127.0.0.1" not in db_url
-    ):
-        connect_args["ssl_context"] = ssl.create_default_context()
-
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-        connect_args=connect_args,
-    )
-
-    with connectable.connect() as connection:
+    with engine.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
 
         with context.begin_transaction():
