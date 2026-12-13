@@ -1,5 +1,6 @@
 """Database engine, session management, and declarative base."""
 
+import ssl
 from collections.abc import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -14,6 +15,10 @@ def _build_engine(database_url: str):
     connect_args = {}
     if database_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+    elif database_url.startswith("postgresql+pg8000") and (
+        "localhost" not in database_url and "127.0.0.1" not in database_url
+    ):
+        connect_args["ssl_context"] = ssl.create_default_context()
     return create_engine(
         database_url,
         connect_args=connect_args,

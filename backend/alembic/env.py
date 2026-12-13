@@ -1,5 +1,6 @@
 """Alembic migration environment configuration."""
 
+import ssl
 from logging.config import fileConfig
 
 from alembic import context
@@ -36,10 +37,18 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    connect_args = {}
+    db_url = config.get_main_option("sqlalchemy.url") or ""
+    if db_url.startswith("postgresql+pg8000") and (
+        "localhost" not in db_url and "127.0.0.1" not in db_url
+    ):
+        connect_args["ssl_context"] = ssl.create_default_context()
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     with connectable.connect() as connection:
